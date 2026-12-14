@@ -30,7 +30,7 @@ services:
     secrets:
       - pg_password
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost/"]
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/"]
       interval: 10s
       timeout: 3s
       retries: 12
