@@ -48,6 +48,21 @@ services:
         max-size: "10m"
         max-file: "5"
 
+  mcp:
+    image: "ghcr.io/plakarkorp/control-plane-mcp:v0.2.0"
+    restart: always
+    labels:
+      logging.service: mcp
+    environment:
+      PCP_SERVER: http://proxy:80
+    command: ["-listen", "0.0.0.0:8090"]
+    networks: [edge]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
   vector:
     image: timberio/vector:0.61.0-alpine
     restart: unless-stopped
