@@ -1,4 +1,4 @@
-name: plakman-v0.21.0
+name: plakman-v0.23.0
 
 volumes:
   vector-conf: {}
@@ -8,7 +8,7 @@ services:
     environment:
       POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
       SSH_AUTH_SOCK: /var/lib/plakman/ssh-agent.sock
-    image: "ghcr.io/plakarkorp/plakman:v0.21.0"
+    image: "ghcr.io/plakarkorp/plakman:v0.23.0"
     restart: always
     labels:
       logging.service: plakman
@@ -30,7 +30,7 @@ services:
     secrets:
       - pg_password
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost/"]
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/"]
       interval: 10s
       timeout: 3s
       retries: 12
@@ -42,6 +42,21 @@ services:
       - SYS_ADMIN
     security_opt:
       - apparmor=unconfined
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  mcp:
+    image: "ghcr.io/plakarkorp/control-plane-mcp:v0.2.0"
+    restart: always
+    labels:
+      logging.service: mcp
+    environment:
+      PCP_SERVER: http://proxy:80
+    command: ["-listen", "0.0.0.0:8090"]
+    networks: [edge]
     logging:
       driver: json-file
       options:
